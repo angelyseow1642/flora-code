@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌿 FloraCode 精油拉丁文密码 🕊️</title>
+    <style>
+        :root {
+            --primary-color: #6e8a68;
+            --secondary-color: #a7bc95;
+            --bg-color: #f4f7f3;
+            --card-bg: #ffffff;
+            --text-color: #333;
+            --correct-color: #4caf50;
+            --wrong-color: #f44336;
+            --skip-color: #f0ad4e;
+            --focus-color: #fbc02d;
+            --border-gray: #e5e5e5;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .top-bar { width: 100%; max-width: 600px; display: flex; justify-content: flex-end; margin-bottom: 10px; }
+        .lang-btn { background-color: var(--card-bg); color: var(--primary-color); border: 1px solid var(--primary-color); padding: 5px 15px; border-radius: 15px; cursor: pointer; font-size: 13px; font-weight: bold; transition: 0.3s; }
+        .lang-btn:hover { background-color: var(--primary-color); color: white; }
+
+        header { text-align: center; margin-bottom: 25px; }
+        header h1 { color: var(--primary-color); margin-bottom: 5px; font-size: 2.2em; letter-spacing: 1px; }
+        .subtitle { color: #666; font-size: 1.1em; margin-top: 0; }
+
+        .nav-tabs { display: flex; gap: 10px; margin-bottom: 20px; }
+        .tab-btn { background-color: var(--secondary-color); color: white; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer; font-size: 15px; transition: 0.3s; }
+        .tab-btn.active, .tab-btn:hover { background-color: var(--primary-color); box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+
+        .container { width: 100%; max-width: 600px; background: var(--card-bg); padding: 25px; border-radius: 15px; box-shadow: 0 8px 16px rgba(0,0,0,0.05); display: none; box-sizing: border-box; }
+        .container.active { display: block; }
+
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #eaeaea;
+            scrollbar-width: thin;
+        }
+        .filter-bar::-webkit-scrollbar { height: 6px; }
+        .filter-bar::-webkit-scrollbar-thumb { background: #ccc; border-radius: 3px; }
+        
+        .filter-btn {
+            background-color: #f0f0f0;
+            color: #555;
+            border: 1px solid #ddd;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.85em;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.2s;
+        }
+        .filter-btn.active, .filter-btn:hover {
+            background-color: var(--secondary-color);
+            color: white;
+            border-color: var(--secondary-color);
+        }
+
+        /* 测验定制控制面板 */
+        .quiz-config-panel {
+            background: #f9fbf8;
+            border: 1px solid #e2e8e1;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .quiz-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+            border-bottom: 1px dashed #e0e5df;
+            padding-bottom: 10px;
+        }
+        .quiz-family-title { font-size: 0.95em; font-weight: bold; color: var(--primary-color); }
+        
+        /* 🌿 核心修改：全新无圈圈的高亮切换胶囊样式 */
+        .focus-pill-wrapper {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 6px 14px;
+            font-size: 0.85em;
+            font-weight: bold;
+            color: #d84315;
+            background: #fff8e1;
+            border: 1.5px solid #ffe082;
+            border-radius: 20px;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s ease;
+            box-shadow: 0 2px 4px rgba(216, 67, 21, 0.08);
+        }
+        .focus-pill-wrapper:hover {
+            background: #fff3cd;
+        }
+        /* 隐藏里面多余的 radio input 元素 */
+        .focus-pill-wrapper input {
+            display: none;
+        }
+        /* 当处于被点击选中的激活状态时 */
+        .focus-pill-wrapper.active-pushed {
+            background-color: #d84315 !important;
+            border-color: #d84315 !important;
+            color: #ffffff !important;
+            box-shadow: 0 2px 6px rgba(216, 67, 21, 0.3);
+        }
+
+        /* 属科无勾选框格网格 */
+        .quiz-family-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+        @media(min-width: 480px) { .quiz-family-grid { grid-template-columns: repeat(3, 1fr); } }
+        
+        /* 按钮型属科格子 */
+        .family-grid-item {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 10px;
+            font-size: 0.85em;
+            color: #555;
+            background: #ffffff;
+            border: 1px solid var(--secondary-color);
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            user-select: none;
+            transition: all 0.2s ease;
+        }
+        /* 激活状态：粗边框、深颜色 */
+        .family-grid-item.selected {
+            border: 2px solid var(--primary-color) !important;
+            background-color: #f0f5ee;
+            color: var(--primary-color);
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(110, 138, 104, 0.1);
+        }
+        /* 未激活状态：灰色淡化边框 */
+        .family-grid-item.unselected {
+            border: 1px solid var(--border-gray);
+            background-color: #fafafa;
+            color: #999;
+            opacity: 0.75;
+        }
+
+        /* 题型切换开关 */
+        .quiz-type-selector {
+            display: flex;
+            background: #eee;
+            padding: 4px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            gap: 4px;
+        }
+        .type-btn { flex: 1; border: none; background: none; padding: 8px; border-radius: 6px; font-size: 0.95em; cursor: pointer; transition: 0.2s; color: #666; font-weight: bold;}
+        .type-btn.active { background: white; color: var(--primary-color); box-shadow: 0 2px 4px rgba(0,0,0,0.08); }
+
+        .family-section { margin-bottom: 30px; padding-top: 10px; }
+        .family-title { background-color: var(--primary-color); color: white; padding: 8px 16px; border-radius: 8px 8px 8px 0; font-size: 1.1em; margin-bottom: 15px; display: inline-block; box-shadow: 0 3px 6px rgba(0,0,0,0.1); }
+        
+        .flashcard { border: 2px solid var(--secondary-color); border-radius: 10px; padding: 20px; margin-bottom: 15px; background: #fafdf9; transition: 0.3s; }
+        .flashcard.focus-card { border-color: var(--focus-color); background: #fffdf5; box-shadow: 0 0 10px rgba(251, 192, 45, 0.15); }
+        .focus-badge { background-color: #fff8e1; color: #d84315; border: 1px solid var(--focus-color); font-size: 0.65em; padding: 3px 8px; border-radius: 12px; vertical-align: middle; font-weight: bold; }
+        
+        .latin-name { font-style: italic; color: var(--primary-color); font-weight: bold; font-size: 1.2em; }
+        .audio-btn { background: #f0f4f0; border: 1px solid var(--secondary-color); border-radius: 50%; width: 32px; height: 32px; cursor: pointer; font-size: 1em; display: inline-flex; align-items: center; justify-content: center; transition: 0.2s; vertical-align: middle; }
+        .audio-btn:hover { background: var(--secondary-color); color: white; }
+        .quiz-audio-hint { margin-left: 8px; }
+
+        .quiz-box input[type="text"] { width: 100%; padding: 12px; margin: 15px 0; border: 2px solid #ccc; border-radius: 8px; box-sizing: border-box; font-size: 16px; }
+        .quiz-box input[type="text"]:focus { border-color: var(--primary-color); outline: none; }
+        
+        /* 属科测验的选择题选项网格 */
+        .options-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin: 15px 0; }
+        @media(min-width: 480px) { .options-grid { grid-template-columns: repeat(2, 1fr); } }
+        .option-btn { background: white; border: 2px solid #ddd; padding: 12px; border-radius: 8px; font-size: 15px; cursor: pointer; text-align: left; transition: 0.2s; font-weight: 500; }
+        .option-btn:hover:not(:disabled) { border-color: var(--secondary-color); background: #fafdf9; }
+        .option-btn.correct-choice { background-color: #e8f5e9 !important; border-color: var(--correct-color) !important; color: #2e7d32; font-weight: bold; }
+        .option-btn.wrong-choice { background-color: #ffebee !important; border-color: var(--wrong-color) !important; color: #c62828; font-weight: bold; }
+
+        .btn-group { display: flex; gap: 10px; margin-bottom: 10px; }
+        .submit-btn { flex: 2; padding: 12px; background-color: var(--primary-color); color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; }
+        .skip-btn { flex: 1; padding: 12px; background-color: var(--skip-color); color: white; border: none; border-radius: 8px; font-size: 14px; cursor: pointer; }
+        .next-btn { width: 100%; padding: 12px; background-color: #555; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; display: none; }
+        
+        .result-panel { margin-top: 20px; padding: 15px; border-radius: 8px; display: none; }
+        .correct { background-color: #e8f5e9; border-left: 5px solid var(--correct-color); }
+        .wrong { background-color: #ffebee; border-left: 5px solid var(--wrong-color); }
+        .skipped { background-color: #fff3e0; border-left: 5px solid var(--skip-color); }
+
+        .info-section { margin-top: 10px; font-size: 0.95em; border-top: 1px dashed #ccc; padding-top: 10px; }
+        .info-title { font-weight: bold; color: #555; }
+
+        .profile-footer { width: 100%; max-width: 600px; margin-top: 40px; margin-bottom: 20px; padding: 20px; background: linear-gradient(135deg, #fdfbf7 0%, #f4f7f3 100%); border-left: 4px solid var(--primary-color); border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.02); box-sizing: border-box; }
+        .profile-title { font-weight: bold; color: var(--primary-color); font-size: 1.1em; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+        .profile-text { font-size: 0.92em; color: #555; line-height: 1.6; margin: 0; }
+    </style>
+</head>
+<body>
+
+    <div class="top-bar">
+        <button class="lang-btn" id="lang-toggle-btn" onclick="toggleLanguage()">English</button>
+    </div>
+
+    <header>
+        <h1>🌿 FloraCode 精油拉丁文密码 🕊️</h1>
+        <p class="subtitle" id="text-subtitle">让精油植物学名背诵变得轻松有趣 ✨</p>
+    </header>
+
+    <div class="nav-tabs">
+        <button class="tab-btn active" id="tab-cards" onclick="switchTab('cards')">单词资料卡</button>
+        <button class="tab-btn" id="tab-quiz" onclick="switchTab('quiz')">每日自测</button>
+        <button class="tab-btn" id="tab-wrong-pool" onclick="switchTab('wrong-pool')">错题卡 (<span id="wrong-count">0</span>)</button>
+    </div>
+
+    <div id="cards-page" class="container active">
+        <h2 style="display: flex; justify-content: space-between; align-items: center;">
+            <span id="title-cards-page">精油资料库</span>
+            <span style="font-size: 0.6em; color: #666; font-weight: normal; background: #e0e0e0; padding: 4px 10px; border-radius: 12px;" id="total-count-badge">共 0 款</span>
+        </h2>
+        
+        <div class="filter-bar" id="filter-bar"></div>
+        <div id="cards-container"></div>
+    </div>
+
+    <div id="quiz-page" class="container">
+        <h2 id="title-quiz-page">每日随堂自测</h2>
+        
+        <div class="quiz-config-panel">
+            <div class="quiz-panel-header">
+                <div class="quiz-family-title" id="quiz-range-title">🎯 定制化自测（可多选属科）</div>
+                
+                <label class="focus-pill-wrapper" id="focus-pill-toggle" onclick="toggleFocusOnly(event)">
+                    <input type="checkbox" id="focus-only-radio">
+                    <span id="text-focus-toggle">🌟 我只想考重点！</span>
+                </label>
+                
+            </div>
+            <div class="quiz-family-grid" id="quiz-family-selector"></div>
+        </div>
+
+        <div class="quiz-type-selector">
+            <button class="type-btn active" id="type-btn-latin" onclick="changeQuizType('latin')">🔤 考拉丁学名</button>
+            <button class="type-btn" id="type-btn-family" onclick="changeQuizType('family')">🌿 考植物属科</button>
+        </div>
+
+        <div class="quiz-box">
+            <p style="font-size: 1.2em; display: flex; align-items: center; flex-wrap: wrap; gap: 6px;">
+                <span id="text-quiz-prompt">请写出</span> 
+                <strong id="quiz-oil-name" style="color:var(--primary-color);">--</strong> 
+                <button class="audio-btn quiz-audio-hint" id="quiz-audio-btn" onclick="playQuizAudio()">🔊</button>
+                <span id="text-quiz-suffix">的拉丁文：</span>
+            </p>
+            
+            <div id="quiz-input-container">
+                <input type="text" id="quiz-input" placeholder="请输入完整的拉丁文名称..." autocomplete="off">
+            </div>
+
+            <div id="quiz-options-container" style="display: none;">
+                <div class="options-grid" id="options-grid"></div>
+            </div>
+            
+            <div class="btn-group" id="quiz-actions">
+                <button class="submit-btn" id="btn-submit" onclick="checkAnswer()">提交答案</button>
+                <button class="skip-btn" id="btn-skip" onclick="skipAndShowAnswer()">不会做，看答案</button>
+            </div>
+            <button class="next-btn" id="next-btn" onclick="nextQuestion()">下一题</button>
+            
+            <div id="result-panel" class="result-panel">
+                <p id="result-status" style="font-weight: bold; font-size: 1.1em;"></p>
+                <p><span id="text-correct-ans-label">正确答案：</span><span class="latin-name" id="correct-answer"></span></p>
+                <div class="info-section">
+                    <p><span class="info-title" id="label-family-info">🌿 植物属科：</span><span id="quiz-family-info"></span></p>
+                    <p><span class="info-title" id="label-chem">🧪 成分：</span><span id="quiz-chem"></span></p>
+                    <p><span class="info-title" id="label-effect">✨ 功效：</span><span id="quiz-effect"></span></p>
+                    <p><span class="info-title" id="label-contra">⚠️ 禁忌：</span><span id="quiz-contra"></span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="wrong-pool-page" class="container">
+        <h2 id="title-wrong-page">我的记忆熟练度统计本</h2>
+        <p style="color: #666; font-size: 0.9em;" id="text-wrong-desc">这里统计了各款精油的错误累积次数。答对时错误次数会相应扣减，归零后将光荣移出：</p>
+        <div id="wrong-container"></div>
+    </div>
+
+    <div class="profile-footer">
+        <div class="profile-title" id="profile-title">💌 写在前面的话 (About Me)</div>
+        <p class="profile-text" id="profile-text">
+            嗨！我是<strong>AngelyEva</strong>，也是这个网站的创作者。2026年，在我攻读 <strong>IFA 国际芳疗师执照</strong> 期间，曾深陷背诵庞大精油拉丁文学名的痛苦中。为了帮自己更科学地复烟，也为了让未来的植物学名记忆变得更轻松、更有趣，我搭建了这块小小的自测天地。🌱<br><br>
+            希望通过这个网站，能让更多人了解芳香疗法的严谨与美好。<strong>各位 IFA 的学弟学妹们，加油！</strong> 愿我们在芬芳的世界里，执光而行，顺利通关！✨
+        </p>
+    </div>
+
+    <script>
+        let currentLang = 'zh';
+        let currentFilter = 'All';
+        let currentQuizType = 'latin'; 
+        let isFocusOnlyMode = false; // 是否开启只考重点模式
+        
+        // 用于存储用户选中的属科名(中文版作为Key)
+        let selectedFamiliesPool = []; 
+
+        const uiTranslations = {
+            zh: {
+                subtitle: "让精油植物学名背诵变得轻松有趣 ✨", tabCards: "单词资料卡", tabQuiz: "每日自测", tabWrong: "错题卡",
+                titleCardsPage: "精油资料库", titleQuizPage: "每日随堂自测", quizPrompt: "请写出", quizSuffix: "的拉丁文：",
+                quizPromptFamily: "请选择", quizSuffixFamily: "属于哪个属科：",
+                quizPlaceholder: "请输入完整的拉丁文名称...", btnSubmit: "提交答案", btnSkip: "不会做，看答案", btnNext: "下一题",
+                correctAnsLabel: "正确答案：", labelFamilyInfo: "🌿 植物属科：", labelChem: "🧪 成分：", labelEffect: "✨ 功效：", labelContra: "⚠️ 禁忌：", titleWrongPage: "我的记忆熟练度统计本",
+                textWrongDesc: "这里统计了各款精油的错误累积次数。答对时错误次数会相应扣减，归零后将光荣移出：", btnRemoveWrong: "彻底移出",
+                alertInput: "请输入答案后再提交，或者点击右侧直接看答案哦！", statusCorrect: "🎉 答对啦！太棒了！",
+                statusWrong: "❌ 答错咯，再接再厉！你的答案: ", statusSkipped: "💤 已选择跳过，错误次数+1，抓紧复习一下吧！",
+                noWrongText: "所有精油熟练度拉满，你太厉害了！✨", examFocus: "重点考点", filterAll: "全部 (All)", totalCount: "共 {0} 款",
+                quizRangeTitle: "🎯 定制化自测（可多选属科）", textFocusToggle: "🌟 我只想考重点！",
+                noOilSelectedError: "所勾选的范围内没有找到精油（若开启了只考重点，该属科下可能无重点精油），请重新调整范围！",
+                typeBtnLatin: "🔤 考拉丁学名", typeBtnFamily: "🌿 考植物属科",
+                profileTitle: "💌 来自作者的鼓励 (About Me)",
+                profileText: "嗨！我是<strong>AngelyEva</strong>，也是这个网站的创作者。2026年，在我攻读 <strong>IFA 国际芳疗师执照</strong> 期间，曾深陷背诵庞大精油拉丁文学名的痛苦中。为了帮自己更科学地复习，也为了让未来的植物学名记忆变得更轻松、更有趣，我搭建了这块小小的自测天地.🌱<br><br>希望通过这个网站，能让更多人了解芳香疗法的严谨与美好。<strong>各位 IFA 的学弟学妹们，加油！</strong> 愿我们在芬芳的世界里，执光而行，顺利通关！✨"
+            },
+            en: {
+                subtitle: "Make botanical names memorization easy and fun ✨", tabCards: "Flashcards", tabQuiz: "Daily Quiz", tabWrong: "Wrong Book",
+                titleCardsPage: "Essential Oil Database", titleQuizPage: "Botanical Names Quiz", quizPrompt: "Please write down the botanical name of", quizSuffix: " :",
+                quizPromptFamily: "Please select which plant family", quizSuffixFamily: " belongs to :",
+                quizPlaceholder: "Type the full Latin name here...", btnSubmit: "Submit", btnSkip: "I don't know, show answer", btnNext: "Next Question",
+                correctAnsLabel: "Correct Answer: ", labelFamilyInfo: "🌿 Plant Family: ", labelChem: "🧪 Chem: ", labelEffect: "✨ Effects: ", labelContra: "⚠️ Contra: ", titleWrongPage: "Memory Progress Registry",
+                textWrongDesc: "This dashboard tracks cumulative error counts per oil. Correct answers will reduce counts, clearing once it hits 0:", btnRemoveWrong: "Remove Completely",
+                alertInput: "Please type an answer before submitting, or click the right button to skip!", statusCorrect: "🎉 Correct! Awesome!",
+                statusWrong: "❌ Incorrect, keep trying! Your answer: ", statusSkipped: "💤 Skipped. Error count incremented for review!",
+                noWrongText: "Perfect recall on all oils! You are doing amazing! ✨", examFocus: "Exam Focus", filterAll: "All Families", totalCount: "Total: {0}",
+                quizRangeTitle: "🎯 Customize Quiz (Multi-select)", textFocusToggle: "🌟 Focus Oils Only!",
+                noOilSelectedError: "No core oils found within selected criteria, please readjust your selection!",
+                typeBtnLatin: "🔤 Test Latin Names", typeBtnFamily: "🌿 Test Plant Families",
+                profileTitle: "💌 Message from the Creator (About Me)",
+                profileText: "Hi! I'm <strong>AngelyEva</strong>, the creator of this website. In 2026, while I was studying for my <strong>IFA Aromatherapy Certification</strong>, I found myself overwhelmed by the massive amount of botanical names to memorize. To help myself study scientifically, and to make botanical memory more enjoyable for the future, I built this tiny quiz corner. 🌱<br><br>I hope this tool helps more people appreciate the precision and beauty of clinical aromatherapy. <strong>To all my IFA juniors, you've got this!</strong> May we walk gracefully with light in this aromatic world and pass all exams smoothly! ✨"
+            }
+        };
+
+        // 🌿 56款经典精油大库
+        const fullDatabase = [
+            { family: {zh: "番荔枝科", en: "Annonaceae"}, name: {zh: "依兰依兰*", en: "Ylang Ylang*"}, latin: "Cananga odorata", isFocus: true, chemistry: {zh: "酯类 (乙酸苄酯)、倍半萜烯", en: "Esters, Sesquiterpenes"}, effect: {zh: "抗抑郁、强效放松、平稳心跳与降低血压。", en: "Anti-depressant, sedative, lowers blood pressure."}, contra: {zh: "低血压者避免高浓度；过量易引发头痛或恶心。", en: "Avoid high concentrations if prone to low blood pressure."} },
+            { family: {zh: "伞形科", en: "Apiaceae"}, name: {zh: "荒漠绿洲-芫荽", en: "Coriander"}, latin: "Coriandrum sativum", isFocus: false, chemistry: {zh: "单萜醇 (芳樟醇)", en: "Monoterpenols"}, effect: {zh: "温暖脾胃、促进消化、缓解腹胀、轻微止痛。", en: "Warms digestive tract, relieves flatulence."}, contra: {zh: "皮肤使用时注意适度稀释。", en: "Dilute properly for dermal use."} },
+            { family: {zh: "伞形科", en: "Apiaceae"}, name: {zh: "甜茴香*", en: "Fennel, Sweet*"}, latin: "Foeniculum vulgare", isFocus: true, chemistry: {zh: "醚类 (反式洋茴香脑)", en: "Ethers"}, effect: {zh: "类雌激素效果、强效祛风健胃、促进乳汁分泌。", en: "Estrogen-like, carminative, galactagogue."}, contra: {zh: "孕妇、哺乳期、癫痫患者及雌激素依赖型肿瘤患者禁用。", en: "Contraindicated in pregnancy and tumors."} },
+            { family: {zh: "菊科", en: "Asteraceae"}, name: {zh: "德国洋甘菊*", en: "Chamomile, German*"}, latin: "Matricaria recutita", isFocus: true, chemistry: {zh: "倍半萜烯 (天蓝烃)、氧化物", en: "Sesquiterpenes"}, effect: {zh: "深蓝色、极致抗炎、抗过敏、修复免疫受损肌肤。", en: "Deep blue oil, highly anti-inflammatory."}, contra: {zh: "怀孕前三个月避免使用；极少数人可能有菊科过敏。", en: "Avoid in the first trimester of pregnancy."} },
+            { family: {zh: "菊科", en: "Asteraceae"}, name: {zh: "罗马洋甘菊*", en: "Chamomile, Roman*"}, latin: "Chamaemelum nobile", isFocus: true, chemistry: {zh: "酯类 (欧白芷酸酯)", en: "Esters"}, effect: {zh: "中枢神经镇静、神奇安抚儿童哭闹、抗痉挛。", en: "CNS sedative, calms children's tantrums."}, contra: {zh: "怀孕前三个月慎用。", en: "Caution during the first trimester."} },
+            { family: {zh: "菊科", en: "Asteraceae"}, name: {zh: "永久花*", en: "Helichrysum*"}, latin: "Helichrysum italicum", isFocus: true, chemistry: {zh: "酯类、双酮 (意大利酮)", en: "Esters, Diketones"}, effect: {zh: "化瘀去血肿化身、皮肤细胞强效再生、化解心理淤青。", en: "Anti-hematoma, scar healing."}, contra: {zh: "含微量双酮，孕妇与幼童应控制低剂量使用。", en: "Keep at low doses for pregnant women."} },
+            { family: {zh: "菊科", en: "Asteraceae"}, name: {zh: "西洋蓍草", en: "Yarrow"}, latin: "Achillea millefolium", isFocus: false, chemistry: {zh: "倍半萜烯 (天蓝烃)、单萜酮", en: "Sesquiterpenes"}, effect: {zh: "骨盆腔收敛止血、平衡生殖系统、排毒平衡。", en: "Astringent, hemostatic."}, contra: {zh: "因含单萜酮，神经毒性高，孕妇及哺乳期禁用。", en: "Contains ketones; avoid in pregnancy."} },
+            { family: {zh: "橄榄科", en: "Burseraceae"}, name: {zh: "乳香*", en: "Frankincense*"}, latin: "Boswellia sacra", isFocus: true, chemistry: {zh: "单萜烯 (α-蒎烯)", en: "Monoterpenes"}, effect: {zh: "使呼吸深沉、抚平焦虑、抗老化抗皱、神圣冥想。", en: "Deepens breath, wrinkles reduction."}, contra: {zh: "安全，目前临床无特殊禁忌。", en: "Highly safe with no unique contraindications."} },
+            { family: {zh: "橄榄科", en: "Burseraceae"}, name: {zh: "没药*", en: "Myrrh*"}, latin: "Commiphora myrrha", isFocus: true, chemistry: {zh: "倍半萜烯、倍半萜酮", en: "Sesquiterpenes"}, effect: {zh: "口腔黏膜及干裂伤口奇效修复、强效抗菌杀真菌。", en: "Mouth ulcers care, severe cracks healing."}, contra: {zh: "具通经活性，孕妇绝对禁用。", en: "Emmenagogue properties; strictly avoid during pregnancy."} },
+            { family: {zh: "柏科", en: "Cupressaceae"}, name: {zh: "丝柏", en: "Cypress"}, latin: "Cupressus sempervirens", isFocus: false, chemistry: {zh: "单萜烯 (α-蒎烯)", en: "Monoterpenes"}, effect: {zh: "强效收敛、改善静脉曲张、多汗症与组织水肿。", en: "Astringent, varicosis relief."}, contra: {zh: "怀孕前三个月避免使用。", en: "Avoid during the first trimester."} },
+            { family: {zh: "柏科", en: "Cupressaceae"}, name: {zh: "杜松浆果*", en: "Juniper berry*"}, latin: "Juniperus communis", isFocus: true, chemistry: {zh: "单萜烯 (α-蒎烯)", en: "Monoterpenes"}, effect: {zh: "身体心灵大排毒、排除尿酸、改善风湿关节炎。", en: "Detoxification, clears uric acid."}, contra: {zh: "急性肾脏发炎患者禁用；孕妇禁用。", en: "Do not use during acute kidney infections."} },
+            { family: {zh: "牻牛儿苗科", en: "Geraniaceae"}, name: {zh: "天竺葵*", en: "Geranium Bourbon*"}, latin: "Pelargonium graveolens", isFocus: true, chemistry: {zh: "单萜醇 (香茅醇)", en: "Monoterpenols"}, effect: {zh: "皮脂腺及荷尔蒙双向调节天平、淋巴排毒。", en: "Balances sebum and hormones."}, contra: {zh: "安全，偶有皮肤敏感者注意稀释即可。", en: "Generally safe with minimal sensitivities."} },
+            { family: {zh: "唇形科", en: "Lamiaceae"}, name: {zh: "罗勒 (linalool 型)", en: "Basil (linalool ct.)"}, latin: "Ocimum basilicum", isFocus: false, chemistry: {zh: "单萜醇 (芳樟醇)", en: "Monoterpenols"}, effect: {zh: "强效提神、缓解考前精神疲劳、消除头痛。", en: "Clears mental fatigue, nervous exhaustion relief."}, contra: {zh: "孕妇、婴幼儿禁用。", en: "Avoid during pregnancy."} },
+            { family: {zh: "唇形科", en: "Lamiaceae"}, name: {zh: "快乐鼠尾草*", en: "Clary Sage*"}, latin: "Salvia sclarea", isFocus: true, chemistry: {zh: "酯类、双萜醇", en: "Esters, Diterpenols"}, effect: {zh: "类雌激素、极度迷幻放松、缓解经前症候群(PMS)。", en: "Estrogen-like, deeply relaxing."}, contra: {zh: "使用前后绝对不能饮酒（会引发极度恶心/噩梦）；子宫肌瘤及孕期禁用。", en: "Do NOT consume alcohol with usage."} },
+            { family: {zh: "唇形科", en: "Lamiaceae"}, name: {zh: "醒目薰衣草", en: "Lavandin"}, latin: "Lavandula x intermedia", isFocus: false, chemistry: {zh: "酯类、单萜醇、单萜酮 (樟脑)", en: "Esters, Monoterpenols"}, effect: {zh: "肌肉酸痛与呼吸道舒缓、提神性放松。", en: "Muscle pain relief, respiratory support."}, contra: {zh: "含微量樟脑，癫痫患者避免长期大量使用。", en: "Contains trace camphor; caution in epilepsy."} },
+            { family: {zh: "唇形科", en: "Lamiaceae"}, name: {zh: "真正薰衣草*", en: "Lavender*"}, latin: "Lavandula angustifolia", isFocus: true, chemistry: {zh: "酯类 (乙酸芳樟酯)、单萜醇", en: "Esters, Monoterpenols"}, effect: {zh: "万用平衡油、顶级安眠镇静、烧烫伤特效皮肤愈合。", en: "Universal balancer, sleep enhancer."}, contra: {zh: "低血压者长期大量使用可能引起昏沉。", en: "Low dose for individuals with low blood pressure."} },
+            { family: {zh: "唇形科", en: "Lamiaceae"}, name: {zh: "穗花薰衣草", en: "Spike lavender"}, latin: "Lavandula latifolia", isFocus: false, chemistry: {zh: "氧化物 (1,8-桉油醇)、单萜酮", en: "Oxides, Ketones"}, effect: {zh: "极佳的化痰溶解黏液效果、烧烫伤及关节痛。", en: "Strong mucolytic, expectorant."}, contra: {zh: "含高剂量酮与氧化物，孕妇、哺乳期及神经脆弱者禁用。", en: "Avoid in pregnancy and lactation."} },
+            { family: {zh: "唇形科", en: "Lamiaceae"}, name: {zh: "香蜂草*", en: "Melissa*"}, latin: "Melissa officinalis", isFocus: true, chemistry: {zh: "醛类 (柠檬醛)", en: "Aldehydes"}, effect: {zh: "强效抗病毒(疱疹)、安抚情绪恐慌、平复心悸。", en: "Potent antiviral, calms panic attacks."}, contra: {zh: "具明显皮肤刺激性，全身体用浓度控制在 1% 以下。", en: "Highly skin irritating; keep dermal usage low."} },
+            { family: {zh: "唇形科", en: "Lamiaceae"}, name: {zh: "甜马郁兰*", en: "Marjoram*"}, latin: "Origanum majorana", isFocus: true, chemistry: {zh: "单萜醇 (萜品烯-4-醇)", en: "Monoterpenols"}, effect: {zh: "强效副交感神经激旺、降低血压、抚平深层孤独与悲伤。", en: "Parasympathetic stimulant, lowers blood pressure."}, contra: {zh: "孕妇禁用；过度使用会导致注意力难以集中。", en: "Avoid in pregnancy; overuse causes mental dullness."} },
+            { family: {zh: "唇形科", en: "Lamiaceae"}, name: {zh: "广藿香*", en: "Patchouli*"}, latin: "Pogostemon cablin", isFocus: true, chemistry: {zh: "倍半萜醇 (广藿香醇)", en: "Sesquiterpenols"}, effect: {zh: "排水消肿、卓越修复慢性湿疹与暗疮、接地气。", en: "Anti-inflammatory, clears chronic eczema."}, contra: {zh: "气味极具穿透力且持久，注意少量使用。", en: "Intense, long-lasting aroma; use sparingly."} },
+            { family: {zh: "唇形科", en: "Lamiaceae"}, name: {zh: "胡椒薄荷*", en: "Peppermint*"}, latin: "Mentha x piperita", isFocus: true, chemistry: {zh: "单萜醇 (薄荷脑)、单萜酮", en: "Monoterpenols, Ketones"}, effect: {zh: "瞬间清凉提神、消化不良与反胃克星、绝佳止痛。", en: "Instant cooling, relieves nausea."}, contra: {zh: "孕妇、哺乳期（退奶）、幼童、癫痫患者禁用。", en: "Contraindicated in pregnancy, lactation, and epilepsy."} },
+            { family: {zh: "唇形科", en: "Lamiaceae"}, name: {zh: "迷迭香*", en: "Rosemary*"}, latin: "Rosmarinus officinalis", isFocus: true, chemistry: {zh: "氧化物、单萜酮", en: "Oxides, Ketones"}, effect: {zh: "头脑充能、促进生发、肌肉酸痛与循环障碍。", en: "Brain tonic, hair growth stimulant."}, contra: {zh: "高血压、癫痫及孕妇需严格限制使用。", en: "Caution in hypertension, epilepsy, and pregnancy."} },
+            { family: {zh: "唇形科", en: "Lamiaceae"}, name: {zh: "马鞭草酮型迷迭香*", en: "Rosemary ct. verbenone*"}, latin: "Rosmarinus officinalis ct. verbenone", isFocus: true, chemistry: {zh: "单萜酮 (马鞭草酮)", en: "Ketones"}, effect: {zh: "细胞全能护肝排毒、出色的皮肤细胞去油更生。", en: "Liver detoxification, cellular skin renewal."}, contra: {zh: "孕妇及幼童审慎低剂量使用。", en: "Use with high caution in pregnancy."} },
+            { family: {zh: "唇形科", en: "Lamiaceae"}, name: {zh: "樟脑型迷迭香", en: "Rosemary ct. camphor"}, latin: "Rosmarinus officinalis ct. camphor", isFocus: false, chemistry: {zh: "单萜酮 (樟脑)", en: "Ketones"}, effect: {zh: "强效化解肌肉僵硬与乳酸堆积、促进局部循环。", en: "Relieves muscle stiffness."}, contra: {zh: "严重高血压、癫痫发作病史者及孕妇严禁使用。", en: "Avoid in severe hypertension and pregnancy."} },
+            { family: {zh: "唇形科", en: "Lamiaceae"}, name: {zh: "桉油醇型迷迭香*", en: "Rosemary ct. cineole*"}, latin: "Rosmarinus officinalis ct. cineole", isFocus: true, chemistry: {zh: "氧化物 (1,8-桉油醇)", en: "Oxides"}, effect: {zh: "强效清理呼吸道黏液、胸腔化痰、工作抗疲劳。", en: "Expectorant, clears respiratory system."}, contra: {zh: "避免直接涂抹于婴幼儿面部或鼻孔附近。", en: "Do not apply near faces of infants."} },
+            { family: {zh: "唇形科", en: "Lamiaceae"}, name: {zh: "绿薄荷", en: "Spearmint"}, latin: "Mentha spicata", isFocus: false, chemistry: {zh: "单萜酮 (香芹酮)", en: "Ketones"}, effect: {zh: "性质比胡椒薄荷温和、常用于儿童呼吸与消化。", en: "Milder than Peppermint, carminative."}, contra: {zh: "适量使用，注意稀释。", en: "Use moderately with appropriate dilution."} },
+            { family: {zh: "唇形科", en: "Lamiaceae"}, name: {zh: "百里香*", en: "Thyme*"}, latin: "Thymus vulgaris", isFocus: true, chemistry: {zh: "酚类或单萜醇", en: "Phenols or Monoterpenols"}, effect: {zh: "顶级免疫大提振、强效抗各种严重病原体感染。", en: "Immune stimulant, anti-infection."}, contra: {zh: "高毒性风险，必须精准识别化学型再使用。", en: "High potential risk; must identify chemotype."} },
+            { family: {zh: "唇形科", en: "Lamiaceae"}, name: {zh: "侧柏醇型百里香*", en: "Thyme ct. thujanol*"}, latin: "Thymus vulgaris ct. thujanol", isFocus: true, chemistry: {zh: "单萜醇 (侧柏醇)", en: "Monoterpenols"}, effect: {zh: "极度温和高效抗病毒、急慢性扁桃腺炎克星。", en: "Gentle antiviral, elite tonsillitis treatment."}, contra: {zh: "临床公认极为安全温和，老幼皆宜。", en: "Extremely safe and non-irritating."} },
+            { family: {zh: "唇形科", en: "Lamiaceae"}, name: {zh: "芳樟醇型百里香*", en: "Thyme ct. linalool*"}, latin: "Thymus vulgaris ct. linalool", isFocus: true, chemistry: {zh: "单萜醇 (芳樟醇)", en: "Monoterpenols"}, effect: {zh: "安全甜美的儿科专用抗感染精油、温和提升元气。", en: "Child-safe antibacterial, restorative agent."}, contra: {zh: "极度安全，无特殊临床禁忌。", en: "Highly safe and gentle."} },
+            { family: {zh: "唇形科", en: "Lamiaceae"}, name: {zh: "百里酚型百里香", en: "Thyme ct. thymol"}, latin: "Thymus vulgaris ct. thymol", isFocus: false, chemistry: {zh: "酚类 (百里酚)", en: "Phenols"}, effect: {zh: "毁灭级别的广谱杀菌、抗重度呼吸与泌尿感染。", en: "Destructive wide-spectrum anti-microbial."}, contra: {zh: "极强的皮肤黏膜烧灼毒性，浓度控制在0.5%以下！孕妇禁用。", en: "Severe skin caustic; avoid in pregnancy."} },
+            { family: {zh: "唇形科", en: "Lamiaceae"}, name: {zh: "香叶醇型百里香", en: "Thyme ct. geraniol"}, latin: "Thymus vulgaris ct. geraniol", isFocus: false, chemistry: {zh: "单萜醇 (香叶醇)", en: "Monoterpenols"}, effect: {zh: "调理子宫状况、温和抗真菌与皮肤真菌感染。", en: "Uterine tonic, gentle antifungal."}, contra: {zh: "安全，对皮肤温和。", en: "Safe and mild on the skin."} },
+            { family: {zh: "樟科", en: "Lauraceae"}, name: {zh: "肉桂叶", en: "Cinnamon leaf"}, latin: "Cinnamomum zeylanicum", isFocus: false, chemistry: {zh: "酚类 (丁香酚)", en: "Phenols"}, effect: {zh: "剧烈暖身、急慢性抗感染、强壮催情。", en: "Intensely warming, powerful anti-infection."}, contra: {zh: "强烈的皮肤与黏膜刺激性，孕妇绝对禁用。", en: "Strong dermal irritant; avoid in pregnancy."} },
+            { family: {zh: "樟科", en: "Lauraceae"}, name: {zh: "山鸡椒", en: "May Chang"}, latin: "Litsea cubeba", isFocus: false, chemistry: {zh: "醛类 (柠檬醛)", en: "Aldehydes"}, effect: {zh: "阳光般心情提振、抗忧郁、收敛油性及痘痘肌肤。", en: "Sunny antidepressant, astringent."}, contra: {zh: "有皮肤刺激性风险，过敏及敏感肌注意稀释。", en: "Risk of skin irritation; dilute properly."} },
+            { family: {zh: "樟科", en: "Lauraceae"}, name: {zh: "罗文莎叶", en: "Ravensara"}, latin: "Ravensara aromatica", isFocus: false, chemistry: {zh: "单萜烯、氧化物", en: "Monoterpenes, Oxides"}, effect: {zh: "强效抗病毒、流感爆发期绝佳防线、心灵全面充能。", en: "Potent antiviral, energizing."}, contra: {zh: "安全度高，温和不刺激。", en: "Generally very safe and user-friendly."} },
+            { family: {zh: "樟科", en: "Lauraceae"}, name: {zh: "花梨木", en: "Rosewood"}, latin: "Aniba rosaeodora", isFocus: false, chemistry: {zh: "单萜醇 (芳樟醇)", en: "Monoterpenols"}, effect: {zh: "全面温和抗菌、极致抗衰老与干性敏感肌修复。", en: "Gentle anti-infection, anti-aging."}, contra: {zh: "生态濒危植物，倡导珍惜并谨慎使用。", en: "Ecologically endangered species."} },
+            { family: {zh: "桃金娘科", en: "Myrtaceae"}, name: {zh: "白千层", en: "Cajeput"}, latin: "Melaleuca cajuputi", isFocus: false, chemistry: {zh: "氧化物 (1,8-桉油醇)", en: "Oxides"}, effect: {zh: "呼吸道通畅、局部止痛缓解神经痛、退烧。", en: "Clears airway, topical analgesic."}, contra: {zh: "敏感肌肤可能发生刺激。", en: "Potential dermal irritation."} },
+            { family: {zh: "桃金娘科", en: "Myrtaceae"}, name: {zh: "柠檬尤加利", en: "Eucalyptus lemon"}, latin: "Eucalyptus citriodora", isFocus: false, chemistry: {zh: "醛类 (香茅醛)", en: "Aldehydes"}, effect: {zh: "卓越的防蚊虫驱蚊、极强的关节炎消炎镇痛效果。", en: "Superb insect repellent, anti-inflammatory."}, contra: {zh: "对敏感皮肤可能有轻微刺激。", en: "May cause minor skin irritation."} },
+            { family: {zh: "桃金娘科", en: "Myrtaceae"}, name: {zh: "宽叶尤加利", en: "Eucalyptus dives"}, latin: "Eucalyptus dives", isFocus: false, chemistry: {zh: "单萜酮 (胡椒酮)", en: "Ketones"}, effect: {zh: "专攻深层黏液溶解、强效化痰、畅通下呼吸道。", en: "Powerful mucolytic, chronic respiratory help."}, contra: {zh: "含高剂量单萜酮，孕妇、哺乳期及婴幼儿绝对禁用。", en: "Strictly prohibited for pregnancy and infants."} },
+            { family: {zh: "桃金娘科", en: "Myrtaceae"}, name: {zh: "蓝胶尤加利*", en: "Eucalyptus globulus*"}, latin: "Eucalyptus globulus", isFocus: true, chemistry: {zh: "氧化物 (1,8-桉油醇)", en: "Oxides"}, effect: {zh: "猛烈的上呼吸道杀菌抗病毒、快速退烧、居家空间大净化。", en: "Aggressive respiratory antiseptic."}, contra: {zh: "严禁用于幼童及哮喘患者（极易诱发突发性支气管痉挛）。", en: "Contraindicated in children and asthma sufferers."} },
+            { family: {zh: "桃金娘科", en: "Myrtaceae"}, name: {zh: "史密斯尤加利", en: "Eucalyptus smithii"}, latin: "Eucalyptus smithii", isFocus: false, chemistry: {zh: "氧化物 (1,8-桉油醇)", en: "Oxides"}, effect: {zh: "性质最温和、安全性最高的尤加利，适合老人儿童胸腔护理。", en: "Mildest, safest eucalyptus; ideal for children."}, contra: {zh: "非常安全。", en: "Extremely safe."} },
+            { family: {zh: "桃金娘科", en: "Myrtaceae"}, name: {zh: "香桃木", en: "Myrtle"}, latin: "Myrtus communis", isFocus: false, chemistry: {zh: "单萜烯、氧化物", en: "Monoterpenes, Oxides"}, effect: {zh: "温和化痰止咳、调节油脂、极佳的儿童夜间咳嗽安抚。", en: "Gentle expectorant, regulates sebum."}, contra: {zh: "性质十分温和安全。", en: "Highly gentle and safe."} },
+            { family: {zh: "桃金娘科", en: "Myrtaceae"}, name: {zh: "绿花白千层*", en: "Niaouli*"}, latin: "Melaleuca quinquenervia", isFocus: true, chemistry: {zh: "氧化物 (1,8-桉油醇)、单萜醇", en: "Oxides, Monoterpenols"}, effect: {zh: "卓越防御力、癌症放射线治疗前的皮肤防护罩。", en: "Immune fortress, skin protective barrier."}, contra: {zh: "极富提神活性，晚间使用可能影响睡眠。", en: "Highly stimulating; may disturb sleep."} },
+            { family: {zh: "桃金娘科", en: "Myrtaceae"}, name: {zh: "茶树*", en: "Tea tree*"}, latin: "Melaleuca alternifolia", isFocus: true, chemistry: {zh: "单萜醇 (萜品烯-4-醇)、单萜烯", en: "Monoterpenols, Monoterpenes"}, effect: {zh: "全能抗细菌、抗真菌与病毒、战痘先锋、急救必备。", en: "Broad-spectrum antibacterial, ultimate acne oil."}, contra: {zh: "未稀释纯油可能引发少部分敏感肌红肿。", en: "Pure oil may cause redness on highly sensitive skins."} },
+            { family: {zh: "木犀科", en: "Oleaceae"}, name: {zh: "茉莉*", en: "Jasmine*"}, latin: "Jasminum grandiflorum", isFocus: true, chemistry: {zh: "酯类 (乙酸苄酯)、吲哚", en: "Esters, Indole"}, effect: {zh: "子宫绝佳补剂、助产催产、疗愈产后抑郁。", en: "Uterine tonic, aids labor, treats depression."}, contra: {zh: "强效催产通经，整个怀孕期间（临产宫缩除外）严禁使用。", en: "Strictly avoid during pregnancy until labor begins."} },
+            { family: {zh: "松科", en: "Pinaceae"}, name: {zh: "大西洋雪松", en: "Atlas cedarwood"}, latin: "Cedrus atlantica", isFocus: false, chemistry: {zh: "倍半萜酮、倍半萜烯", en: "Sesquiterpenones, Sesquiterpenes"}, effect: {zh: "强大的淋巴引流排毒、疯狂击退头皮屑与脱发。", en: "Lymphatic drainer, controls dandruff and hair loss."}, contra: {zh: "含少量倍半萜酮，神经毒性低但孕妇仍应避免。", en: "Avoid during pregnancy due to ketone content."} },
+            { family: {zh: "松科", en: "Pinaceae"}, name: {zh: "松针*", en: "Pine needles*"}, latin: "Pinus sylvestris", isFocus: true, chemistry: {zh: "单萜烯 (α-蒎烯、β-蒎烯)", en: "Monoterpenes"}, effect: {zh: "强大的类可的松作用、极速对抗慢性疲劳、强壮肾上腺。", en: "Cortisone-like action, powerful tonic for fatigue."}, contra: {zh: "极易氧化，变质氧化后会产生强烈皮肤刺激，须严格避光。", en: "Oxidizes easily; oxidized oil causes skin irritation."} },
+            { family: {zh: "胡椒科", en: "Piperaceae"}, name: {zh: "黑胡椒*", en: "Black pepper*"}, latin: "Piper nigrum", isFocus: true, chemistry: {zh: "单萜烯、倍半萜烯", en: "Monoterpenes, Sesquiterpenes"}, effect: {zh: "局部剧烈发热、促进循环、瓦解肌肉僵硬与运动前热身。", en: "Intensely warming, boosts blood flow."}, contra: {zh: "高剂量涂抹会导致皮肤红肿灼热，严重者加重肾脏负担。", en: "High doses skin irritant and burdens the kidneys."} },
+            { family: {zh: "禾本科", en: "Poaceae"}, name: {zh: "香茅*", en: "Lemongrass*"}, latin: "Cymbopogon citratus", isFocus: true, chemistry: {zh: "醛类 (柠檬醛)", en: "Aldehydes"}, effect: {zh: "极强韧肌肉紧实、除臭驱蚊、辅助改善副交感神经低迷。", en: "Tones loose muscles, powerful deodorant."}, contra: {zh: "醛类刺激性高，敏感肌极易红肿，必须低剂量高度稀释。", en: "Highly skin irritating; require heavy dilution."} },
+            { family: {zh: "禾本科", en: "Poaceae"}, name: {zh: "玫瑰草*", en: "Palmarosa*"}, latin: "Cymbopogon martinii", isFocus: true, chemistry: {zh: "单萜醇 (牻牛儿醇)", en: "Monoterpenols"}, effect: {zh: "皮肤干枯的补水核武器、平衡皮脂、极佳抗真菌（香港脚）。", en: "Superb skin hydrator, anti-mycotic."}, contra: {zh: "非常安全温和。", en: "Extremely safe and mild."} },
+            { family: {zh: "禾本科", en: "Poaceae"}, name: {zh: "岩兰草*", en: "Vetiver*"}, latin: "Vetiveria zizanoides", isFocus: true, chemistry: {zh: "倍半萜醇 (岩兰草醇)、倍半萜酮", en: "Sesquiterpenols"}, effect: {zh: "深沉的‘镇静之油’、滋养红血球改善贫血、深度抗失眠。", en: "Deep sedative, treats severe insomnia."}, contra: {zh: "无任何 clinical 禁忌，稠厚浓郁。", en: "No known clinical contraindications."} },
+            { family: {zh: "蔷薇科", en: "Rosaceae"}, name: {zh: "千叶玫瑰*", en: "Rose cabbage*"}, latin: "Rosa x centifolia", isFocus: true, chemistry: {zh: "单萜醇 (香茅醇)、苯基酯", en: "Monoterpenols, Phenyl esters"}, effect: {zh: "顶级女性生殖系统滋补、极致抗老护肤、温柔抚平创伤。", en: "Female reproductive tonic, luxurious anti-aging."}, contra: {zh: "怀孕前三个月避免使用。", en: "Avoid during the first trimester."} },
+            { family: {zh: "蔷薇科", en: "Rosaceae"}, name: {zh: "大马士革玫瑰*", en: "Rose damask*"}, latin: "Rosa damascena", isFocus: true, chemistry: {zh: "单萜醇、牻牛儿醇", en: "Monoterpenols"}, effect: {zh: "通经效果更为剧烈、催情、极致奢华的面部亮白抗皱。", en: "Strong emmenagogue, skin rejuvenation."}, contra: {zh: "具有显著通经效能，怀孕初期三个月严禁使用。", en: "Strictly avoid in early pregnancy."} },
+            { family: {zh: "芸香科", en: "Rutaceae"}, name: {zh: "佛手柑*", en: "Bergamot*"}, latin: "Citrus bergamia", isFocus: true, chemistry: {zh: "酯类、单萜烯、呋喃香豆素", en: "Esters, Monoterpenes"}, effect: {zh: "抗抑郁巨星、舒压放轻松、完美处理泌尿道感染。", en: "Elite anti-depressant, targets cystitis."}, contra: {zh: "极强的光敏性，使用后 12 小时内严禁暴晒阳光或紫外线。", en: "Highly phototoxic; avoid direct sunlight for 12 hours."} },
+            { family: {zh: "芸香科", en: "Rutaceae"}, name: {zh: "葡萄柚*", en: "Grapefruit*"}, latin: "Citrus paradisi", isFocus: true, chemistry: {zh: "单萜烯 (柠檬烯)", en: "Monoterpenes"}, effect: {zh: "引流淋巴脂肪、备考心理厌食与暴食调节、消水肿。", en: "Lymphatic stimulant, treats eating disorders."}, contra: {zh: "具轻微光敏性；极易氧化，注意皮肤敏感。", en: "Mild phototoxicity; oxidizes very easily."} },
+            { family: {zh: "芸香科", en: "Rutaceae"}, name: {zh: "柠檬*", en: "Lemon*"}, latin: "Citrus limon", isFocus: true, chemistry: {zh: "单萜烯 (柠檬烯)", en: "Monoterpenes"}, effect: {zh: "澄清亮白静脉、强效刺激白细胞提升免疫、室內杀菌。", en: "Skin brightening, stimulates white blood cells."}, contra: {zh: "具显著光敏性，日间面部禁用。", en: "Strong phototoxicity; avoid sun exposure."} },
+            { family: {zh: "芸香科", en: "Rutaceae"}, name: {zh: "酸橙*", en: "Lime*"}, latin: "Citrus aurantifolia", isFocus: true, chemistry: {zh: "单萜烯、呋喃香豆素", en: "Monoterpenes"}, effect: {zh: "超群抗病毒流感、收敛油性肌肤、缓解重度喉咙发炎。", en: "Antiviral, exceptional astringent, soothes sore throats."}, contra: {zh: "冷压提取法精油具备强光敏性，注意防晒。", en: "Cold-pressed variant has high phototoxicity."} }
+        ];
+
+        // 🌿 记忆熟练度核心数据结构升级：改为以拉丁文为Key的错误次数对账簿
+        let errorRegistry = JSON.parse(localStorage.getItem('eo_error_registry')) || {};
+        let currentQuizIndex = -1;
+        let lastQuizIndex = -1; 
+
+        window.onload = function() {
+            // 初始化提取所有不重复属科，默认全选
+            const uniqueFamilies = [];
+            fullDatabase.forEach(eo => {
+                if(!uniqueFamilies.includes(eo.family.zh)) uniqueFamilies.push(eo.family.zh);
+            });
+            selectedFamiliesPool = [...uniqueFamilies];
+
+            updateLanguageDOM();
+            renderFilters();
+            renderCards();
+            updateWrongCount();
+            renderWrongCards();
+            renderQuizFamilySelector(); 
+            nextQuestion();
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'zh' ? 'en' : 'zh';
+            document.getElementById('lang-toggle-btn').innerText = currentLang === 'zh' ? 'English' : '中文';
+            updateLanguageDOM();
+            renderFilters();
+            renderCards();
+            renderWrongCards();
+            renderQuizFamilySelector(); 
+            if(currentQuizIndex !== -1) {
+                updateQuizPromptText();
+            }
+        }
+
+        function updateLanguageDOM() {
+            const trans = uiTranslations[currentLang];
+            document.getElementById('text-subtitle').innerText = trans.subtitle;
+            
+            // 🌿 括号残留修复点：使用模板字符串，确保中英文切换时完美闭合括号
+            document.getElementById('tab-wrong-pool').innerHTML = `${trans.tabWrong} (<span id="wrong-count">${Object.keys(errorRegistry).length}</span>)`;
+            document.getElementById('tab-cards').childNodes[0].textContent = trans.tabCards + " ";
+            document.getElementById('tab-quiz').innerText = trans.tabQuiz;
+            
+            document.getElementById('title-cards-page').innerText = trans.titleCardsPage;
+            document.getElementById('title-quiz-page').innerText = trans.titleQuizPage;
+            
+            updateQuizPromptText();
+            
+            document.getElementById('quiz-input').placeholder = trans.quizPlaceholder;
+            document.getElementById('btn-submit').innerText = trans.btnSubmit;
+            document.getElementById('btn-skip').innerText = trans.btnSkip;
+            document.getElementById('next-btn').innerText = trans.btnNext;
+            
+            document.getElementById('text-correct-ans-label').innerText = trans.correctAnsLabel;
+            document.getElementById('label-family-info').innerText = trans.labelFamilyInfo;
+            document.getElementById('label-chem').innerText = trans.labelChem;
+            document.getElementById('label-effect').innerText = trans.labelEffect;
+            document.getElementById('label-contra').innerText = trans.labelContra;
+            
+            document.getElementById('title-wrong-page').innerText = trans.titleWrongPage;
+            document.getElementById('text-wrong-desc').innerText = trans.textWrongDesc;
+            
+            document.getElementById('quiz-range-title').innerText = trans.quizRangeTitle;
+            document.getElementById('text-focus-toggle').innerText = trans.textFocusToggle;
+            document.getElementById('type-btn-latin').innerText = trans.typeBtnLatin;
+            document.getElementById('type-btn-family').innerText = trans.typeBtnFamily;
+            
+            document.getElementById('profile-title').innerText = trans.profileTitle;
+            document.getElementById('profile-text').innerHTML = trans.profileText;
+        }
+
+        function updateQuizPromptText() {
+            const trans = uiTranslations[currentLang];
+            if (currentQuizIndex !== -1) {
+                document.getElementById('quiz-oil-name').innerText = fullDatabase[currentQuizIndex].name[currentLang];
+            }
+            if (currentQuizType === 'latin') {
+                document.getElementById('text-quiz-prompt').innerText = trans.quizPrompt;
+                document.getElementById('text-quiz-suffix').innerText = trans.quizSuffix;
+            } else {
+                document.getElementById('text-quiz-prompt').innerText = trans.quizPromptFamily;
+                document.getElementById('text-quiz-suffix').innerText = trans.quizSuffixFamily;
+            }
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.container').forEach(c => c.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById(tabId + '-page').classList.add('active');
+            document.getElementById('tab-' + tabId).classList.add('active');
+            if(tabId === 'wrong-pool') renderWrongCards();
+        }
+
+        function changeQuizType(type) {
+            currentQuizType = type;
+            document.querySelectorAll('.type-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('type-btn-' + type).classList.add('active');
+
+            if(type === 'latin') {
+                document.getElementById('quiz-input-container').style.display = 'block';
+                document.getElementById('quiz-options-container').style.display = 'none';
+                document.getElementById('quiz-actions').style.display = 'flex';
+            } else {
+                document.getElementById('quiz-input-container').style.display = 'none';
+                document.getElementById('quiz-options-container').style.display = 'block';
+                document.getElementById('quiz-actions').style.display = 'none'; 
+            }
+            updateQuizPromptText();
+            nextQuestion();
+        }
+
+        function speakLatin(text) {
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                let utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US'; 
+                let voices = window.speechSynthesis.getVoices();
+                let femaleVoice = voices.find(v => v.name.includes('Google US English') || v.name.includes('Female') || v.name.includes('Zira'));
+                if (femaleVoice) utterance.voice = femaleVoice;
+                utterance.rate = 0.85; 
+                window.speechSynthesis.speak(utterance);
+            }
+        }
+
+        function playQuizAudio() {
+            if (currentQuizIndex !== -1) {
+                speakLatin(fullDatabase[currentQuizIndex].latin);
+            }
+        }
+
+        function renderFilters() {
+            const filterBar = document.getElementById('filter-bar');
+            const families = [];
+            fullDatabase.forEach(eo => {
+                const famName = eo.family[currentLang];
+                if (!families.includes(famName)) families.push(famName);
+            });
+            let html = `<button class="filter-btn ${currentFilter === 'All' ? 'active' : ''}" onclick="applyFilter('All')">${uiTranslations[currentLang].filterAll}</button>`;
+            families.forEach(fam => {
+                html += `<button class="filter-btn ${currentFilter === fam ? 'active' : ''}" onclick="applyFilter('${fam}')">${fam}</button>`;
+            });
+            filterBar.innerHTML = html;
+        }
+
+        function applyFilter(familyName) {
+            currentFilter = familyName;
+            renderFilters();
+            renderCards();
+        }
+
+        function renderCards() {
+            const container = document.getElementById('cards-container');
+            const sections = [];
+            let currentSection = null;
+            let count = 0;
+
+            fullDatabase.forEach(eo => {
+                const famName = eo.family[currentLang];
+                if (currentFilter !== 'All' && currentFilter !== famName) return;
+                
+                if (!currentSection || currentSection.family !== famName) {
+                    currentSection = { family: famName, oils: [] };
+                    sections.push(currentSection);
+                }
+                currentSection.oils.push(eo);
+                count++;
+            });
+
+            document.getElementById('total-count-badge').innerText = uiTranslations[currentLang].totalCount.replace('{0}', count);
+
+            let html = '';
+            sections.forEach(sec => {
+                html += `<div class="family-section"><div class="family-title">🌿 ${sec.family}</div>`;
+                sec.oils.forEach(eo => {
+                    html += `
+                    <div class="${eo.isFocus ? 'flashcard focus-card' : 'flashcard'}">
+                        <h3 style="margin-top:0; display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
+                            ${eo.name[currentLang]} ${eo.isFocus ? `<span class="focus-badge">⭐ ${uiTranslations[currentLang].examFocus}</span>` : ''}
+                        </h3>
+                        <p>
+                            <span class="latin-name">${eo.latin}</span>
+                            <button class="audio-btn" onclick="speakLatin('${eo.latin}')">🔊</button>
+                        </p>
+                        <p><strong>${uiTranslations[currentLang].labelChem}</strong>${eo.chemistry ? eo.chemistry[currentLang] : 'N/A'}</p>
+                        <p><strong>${uiTranslations[currentLang].labelEffect}</strong>${eo.effect[currentLang]}</p>
+                        <p><strong>${uiTranslations[currentLang].labelContra}</strong>${eo.contra[currentLang]}</p>
+                    </div>`;
+                });
+                html += `</div>`;
+            });
+            container.innerHTML = html;
+        }
+
+        // 渲染无勾选框格、点击变粗边框的属科选择面板
+        function renderQuizFamilySelector() {
+            const grid = document.getElementById('quiz-family-selector');
+            const families = [];
+            fullDatabase.forEach(eo => {
+                if (!families.some(f => f.zh === eo.family.zh)) {
+                    families.push({ zh: eo.family.zh, en: eo.family.en });
+                }
+            });
+
+            grid.innerHTML = families.map(fam => {
+                const isSelected = selectedFamiliesPool.includes(fam.zh);
+                const stateClass = isSelected ? 'selected' : 'unselected';
+                return `
+                    <div class="family-grid-item ${stateClass}" data-zh="${fam.zh}" onclick="toggleFamilyGridItem(this)">
+                        ${currentLang === 'zh' ? fam.zh : fam.en}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // 点击属科无框格子触发
+        function toggleFamilyGridItem(element) {
+            const familyZh = element.getAttribute('data-zh');
+            const index = selectedFamiliesPool.indexOf(familyZh);
+
+            if (index > -1) {
+                // 原来有，则移除
+                selectedFamiliesPool.splice(index, 1);
+                element.classList.remove('selected');
+                element.classList.add('unselected');
+            } else {
+                // 原来没有，则追加
+                selectedFamiliesPool.push(familyZh);
+                element.classList.remove('unselected');
+                element.classList.add('selected');
+            }
+
+            // 触发切题检测
+            if (currentQuizIndex !== -1) {
+                const currentFam = fullDatabase[currentQuizIndex].family.zh;
+                if (!selectedFamiliesPool.includes(currentFam)) {
+                    nextQuestion();
+                }
+            }
+        }
+
+        // 无小圈圈的胶囊点击控制函数，自带高亮样式类切换
+        function toggleFocusOnly(event) {
+            event.preventDefault(); 
+            const checkbox = document.getElementById('focus-only-radio');
+            const wrapper = document.getElementById('focus-pill-toggle');
+            
+            isFocusOnlyMode = !isFocusOnlyMode;
+            checkbox.checked = isFocusOnlyMode;
+            
+            // 增删高亮样式
+            if(isFocusOnlyMode) {
+                wrapper.classList.add('active-pushed');
+            } else {
+                wrapper.classList.remove('active-pushed');
+            }
+            
+            nextQuestion();
+        }
+
+        function nextQuestion() {
+            document.getElementById('result-panel').style.display = 'none';
+            document.getElementById('next-btn').style.display = 'none';
+            document.getElementById('quiz-actions').style.display = currentQuizType === 'latin' ? 'flex' : 'none'; 
+            document.getElementById('quiz-input').value = '';
+            document.getElementById('quiz-input').disabled = false;
+
+            if (selectedFamiliesPool.length === 0) {
+                document.getElementById('quiz-oil-name').innerText = "⚠️ 请先在上方挑选至少一个属科";
+                currentQuizIndex = -1;
+                return;
+            }
+
+            // 根据选中的多个属科和“是否只考重点”进行大池过滤
+            let poolIndices = [];
+            fullDatabase.forEach((eo, idx) => {
+                if (selectedFamiliesPool.includes(eo.family.zh)) {
+                    if (!isFocusOnlyMode || eo.isFocus) {
+                        poolIndices.push(idx);
+                    }
+                }
+            });
+
+            if (poolIndices.length === 0) {
+                document.getElementById('quiz-oil-name').innerText = "❌ 当前选区无符合要求款式";
+                currentQuizIndex = -1;
+                alert(uiTranslations[currentLang].noOilSelectedError);
+                return;
+            }
+
+            // 尽量避免连续抽到完全相同的同一款精油
+            let filteredPool = poolIndices;
+            if (poolIndices.length > 1 && lastQuizIndex !== -1) {
+                filteredPool = poolIndices.filter(idx => idx !== lastQuizIndex);
+            }
+
+            const randIndex = filteredPool[Math.floor(Math.random() * filteredPool.length)];
+            currentQuizIndex = randIndex;
+            lastQuizIndex = randIndex; 
+
+            updateQuizPromptText();
+
+            if (currentQuizType === 'family') {
+                generateFamilyOptions();
+            }
+        }
+
+        function generateFamilyOptions() {
+            const currentEO = fullDatabase[currentQuizIndex];
+            const correctFamilyZh = currentEO.family.zh;
+
+            const allFamilies = [];
+            fullDatabase.forEach(eo => {
+                if (!allFamilies.some(f => f.zh === eo.family.zh)) {
+                    allFamilies.push(eo.family);
+                }
+            });
+
+            let wrongOptions = allFamilies.filter(f => f.zh !== correctFamilyZh);
+            wrongOptions.sort(() => Math.random() - 0.5);
+            let selectedOptions = wrongOptions.slice(0, 3);
+            selectedOptions.push(currentEO.family);
+            selectedOptions.sort(() => Math.random() - 0.5);
+
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = selectedOptions.map(fam => `
+                <button class="option-btn" data-zh="${fam.zh}" onclick="selectFamilyOption(this)">
+                    ${currentLang === 'zh' ? fam.zh : fam.en}
+                </button>
+            `).join('');
+        }
+
+        function selectFamilyOption(btnElement) {
+            const clickedFamilyZh = btnElement.getAttribute('data-zh');
+            const currentEO = fullDatabase[currentQuizIndex];
+            const correctFamilyZh = currentEO.family.zh;
+
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.disabled = true;
+                if(btn.getAttribute('data-zh') === correctFamilyZh) {
+                    btn.classList.add('correct-choice');
+                }
+            });
+
+            if (clickedFamilyZh === correctFamilyZh) {
+                deductFromErrorRegistry(currentEO.latin); // 答对了，触发减分/移出逻辑
+                showQuizFeedback("correct", uiTranslations[currentLang].statusCorrect);
+            } else {
+                btnElement.classList.add('wrong-choice');
+                addToErrorRegistry(currentEO.latin); // 答错了，加分
+                const userAnsName = currentLang === 'zh' ? clickedFamilyZh : btnElement.innerText;
+                showQuizFeedback("wrong", `${uiTranslations[currentLang].statusWrong} "${userAnsName}"`);
+            }
+        }
+
+        function showQuizFeedback(statusClass, statusText) {
+            const currentEO = fullDatabase[currentQuizIndex];
+            const resultPanel = document.getElementById('result-panel');
+            
+            resultPanel.style.display = 'block';
+            resultPanel.className = "result-panel " + statusClass;
+            document.getElementById('result-status').innerText = statusText;
+            document.getElementById('correct-answer').innerText = currentEO.latin;
+            
+            document.getElementById('quiz-family-info').innerText = currentLang === 'zh' ? currentEO.family.zh : currentEO.family.en;
+            document.getElementById('quiz-chem').innerText = currentEO.chemistry ? currentEO.chemistry[currentLang] : 'N/A';
+            document.getElementById('quiz-effect').innerText = currentEO.effect[currentLang];
+            document.getElementById('quiz-contra').innerText = currentEO.contra[currentLang];
+
+            speakLatin(currentEO.latin);
+
+            document.getElementById('quiz-input').disabled = true;
+            document.getElementById('quiz-actions').style.display = 'none';
+            document.getElementById('next-btn').style.display = 'block';
+        }
+
+        function checkAnswer() {
+            if (currentQuizIndex === -1) return;
+            if (currentQuizType === 'family') return; 
+            
+            const userInput = document.getElementById('quiz-input').value.trim();
+            const currentEO = fullDatabase[currentQuizIndex];
+            
+            if(!userInput) { alert(uiTranslations[currentLang].alertInput); return; }
+
+            const isCorrect = userInput.toLowerCase() === currentEO.latin.toLowerCase();
+            if(isCorrect) {
+                deductFromErrorRegistry(currentEO.latin); // 答对减分或除名
+                showQuizFeedback("correct", uiTranslations[currentLang].statusCorrect);
+            } else {
+                addToErrorRegistry(currentEO.latin); // 答错计数累加
+                showQuizFeedback("wrong", `${uiTranslations[currentLang].statusWrong} "${userInput}"`);
+            }
+        }
+
+        function skipAndShowAnswer() {
+            if (currentQuizIndex === -1) return;
+            const currentEO = fullDatabase[currentQuizIndex];
+            addToErrorRegistry(currentEO.latin); // 视为错误一次
+            showQuizFeedback("skipped", uiTranslations[currentLang].statusSkipped);
+        }
+
+        // 🌿 熟练度核心升级：错误次数累加
+        function addToErrorRegistry(latinKey) {
+            if (errorRegistry[latinKey]) {
+                errorRegistry[latinKey] += 1;
+            } else {
+                errorRegistry[latinKey] = 1;
+            }
+            saveAndUpdateRegistry();
+        }
+
+        // 🌿 熟练度核心升级：答对后降低错误计数，归零自动移除
+        function deductFromErrorRegistry(latinKey) {
+            if (errorRegistry[latinKey]) {
+                errorRegistry[latinKey] -= 1;
+                if (errorRegistry[latinKey] <= 0) {
+                    delete errorRegistry[latinKey];
+                }
+                saveAndUpdateRegistry();
+            }
+        }
+
+        function saveAndUpdateRegistry() {
+            localStorage.setItem('eo_error_registry', JSON.stringify(errorRegistry));
+            updateWrongCount();
+        }
+
+        function updateWrongCount() {
+            document.getElementById('wrong-count').innerText = Object.keys(errorRegistry).length;
+        }
+
+        // 🌿 熟练度核心升级：全新统计账本 UI 渲染逻辑
+        function renderWrongCards() {
+            const container = document.getElementById('wrong-container');
+            const registeredKeys = Object.keys(errorRegistry);
+            
+            if(registeredKeys.length === 0) {
+                container.innerHTML = `<p style="text-align:center; color:#999; margin-top:30px;">${uiTranslations[currentLang].noWrongText}</p>`;
+                return;
+            }
+            
+            let html = '';
+            registeredKeys.forEach(latinKey => {
+                // 在全库里匹配对应的精油原始数据对象
+                const eo = fullDatabase.find(item => item.latin === latinKey);
+                if (!eo) return;
+                
+                const count = errorRegistry[latinKey];
+                
+                // 根据错误次数自适应定制进度条与熟练度胶囊样式
+                let statusBadge = '';
+                let progressColor = '#81c784';
+                if (currentLang === 'zh') {
+                    statusBadge = count >= 3 
+                        ? `<span style="background:#ffebee; color:#c62828; padding:3px 8px; border-radius:12px; font-size:12px; font-weight:bold;">⚠️ 重灾区 (错 ${count} 次)</span>`
+                        : `<span style="background:#e8f5e9; color:#2e7d32; padding:3px 8px; border-radius:12px; font-size:12px; font-weight:bold;">🌱 进步中 (剩 ${count} 次清零)</span>`;
+                } else {
+                    statusBadge = count >= 3 
+                        ? `<span style="background:#ffebee; color:#c62828; padding:3px 8px; border-radius:12px; font-size:12px; font-weight:bold;">⚠️ Critical (${count} Errs)</span>`
+                        : `<span style="background:#e8f5e9; color:#2e7d32; padding:3px 8px; border-radius:12px; font-size:12px; font-weight:bold;">🌱 Improving (${count} Left)</span>`;
+                }
+                
+                if (count >= 3) progressColor = '#e57373';
+
+                html += `
+                <div class="flashcard" style="border-color: ${count >= 3 ? 'var(--wrong-color)' : 'var(--secondary-color)'};">
+                    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                        <h3 style="margin:0; display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
+                            ${eo.name[currentLang]} ${eo.isFocus ? `<span class="focus-badge">⭐ ${uiTranslations[currentLang].examFocus}</span>` : ''}
+                        </h3>
+                        ${statusBadge}
+                    </div>
+                    
+                    <div style="background:#eeeeee; height:6px; border-radius:3px; margin-bottom:15px; width:100%; overflow:hidden;">
+                        <div style="background: ${progressColor}; height:100%; width: ${Math.min(count * 20, 100)}%; transition: width 0.3s ease;"></div>
+                    </div>
+
+                    <p>
+                        <span class="latin-name">${eo.latin}</span>
+                        <button class="audio-btn" onclick="speakLatin('${eo.latin}')">🔊</button>
+                    </p>
+                    <p><strong>${uiTranslations[currentLang].labelFamilyInfo}</strong>${currentLang === 'zh' ? eo.family.zh : eo.family.en}</p>
+                    <p><strong>${uiTranslations[currentLang].labelChem}</strong>${eo.chemistry ? eo.chemistry[currentLang] : 'N/A'}</p>
+                    <p><strong>${uiTranslations[currentLang].labelEffect}</strong>${eo.effect[currentLang]}</p>
+                    <p><strong>${uiTranslations[currentLang].labelContra}</strong>${eo.contra[currentLang]}</p>
+                    <button onclick="forceRemoveFromRegistry('${eo.latin}')" style="background-color:var(--secondary-color); color:white; border:none; padding:5px 10px; border-radius:5px; cursor:pointer; font-size:13px; font-weight:bold; margin-top:5px;">${uiTranslations[currentLang].btnRemoveWrong}</button>
+                </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        // 手动强力除名函数
+        function forceRemoveFromRegistry(latinKey) {
+            delete errorRegistry[latinKey];
+            saveAndUpdateRegistry();
+            renderWrongCards();
+        }
+    </script>
+</body>
+</html>
